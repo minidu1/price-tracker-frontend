@@ -6,7 +6,6 @@ import { formatDate } from "../utils/date";
 import {
   Line,
   LineChart,
-  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -19,6 +18,10 @@ export default function ProductDetails() {
   const [trackedProduct, setTrackedProduct] = useState();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [targetError, setTargetError] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [targetPrice, setTargetPrice] = useState("");
+  const [targetLoading, setTargetLoading] = useState(false);
 
   useEffect(() => {
     async function getTrackedProductDetails() {
@@ -57,6 +60,53 @@ export default function ProductDetails() {
     load();
   }, [id]);
 
+  function openEditTarget() {
+    setTargetPrice(String(trackedProduct.target));
+    setTargetError("");
+    setEditing(true);
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setTargetError("");
+    if (
+      targetPrice === "" ||
+      !Number.isFinite(Number(targetPrice)) ||
+      Number(targetPrice) <= 0
+    ) {
+      return setTargetError("Please enter a valid price");
+    }
+
+    try {
+      setTargetLoading(true);
+
+      const res = await fetch(`${API_URL}/products/tracked-products/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ target: Number(targetPrice) }),
+        credentials: "include",
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message);
+      }
+
+      setTrackedProduct((prev) => ({ ...prev, target: Number(targetPrice) }));
+      setEditing(false);
+    } catch (err) {
+      if (err instanceof TypeError) {
+        return setTargetError("Unable to connect. Please try again later.");
+      } else {
+        return setTargetError(err.message);
+      }
+    } finally {
+      setTargetLoading(false);
+    }
+  }
+
+  // update ui after edit target //
+
   if (loading) {
     return <div className="loading-state">Loading...</div>;
   }
@@ -68,6 +118,38 @@ export default function ProductDetails() {
           Go to dashboard
         </Link>
       </div>
+    );
+  }
+  if (editing) {
+    return (
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="form-group">
+          <div>
+            <label htmlFor="target-price">Target price</label>
+            <span className="error" aria-live="polite">
+              {targetError}
+            </span>
+          </div>
+          <input
+            id="target-price"
+            type="number"
+            value={targetPrice}
+            onChange={(e) => {
+              setTargetPrice(e.target.value);
+            }}
+          />
+        </div>
+        <button type="submit" disabled={targetLoading}>
+          {targetLoading ? "Updating..." : "Save"}
+        </button>
+        <button
+          type="button"
+          disabled={targetLoading}
+          onClick={() => setEditing(false)}
+        >
+          Cancel
+        </button>
+      </form>
     );
   }
   if (!trackedProduct) return null;
@@ -134,6 +216,7 @@ export default function ProductDetails() {
             >
               Visit site
             </a>
+            <button onClick={openEditTarget}>Edit target</button>
           </div>
         </div>
 
@@ -152,9 +235,9 @@ export default function ProductDetails() {
                 />
                 <XAxis dataKey="date" tickLine={false} axisLine={false} />
                 <Tooltip
-                  formatter={(value) => [
+                  formatter={(value, name) => [
                     `Rs ${Number(value).toLocaleString()}`,
-                    "Price",
+                    name,
                   ]}
                 />
                 <Line
