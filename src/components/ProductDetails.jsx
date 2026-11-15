@@ -122,7 +122,7 @@ export default function ProductDetails() {
   }
   if (editing) {
     return (
-      <form onSubmit={handleSubmit} noValidate>
+      <form className="form" onSubmit={handleSubmit} noValidate>
         <div className="form-group">
           <div>
             <label htmlFor="target-price">Target price</label>
