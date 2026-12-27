@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 const API_URL = import.meta.env.VITE_API_URL;
 
 export default function Signup() {
-  const navigate = useNavigate;
+  const navigate = useNavigate();
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -25,7 +25,7 @@ export default function Signup() {
   }
   async function handleSubmit(event) {
     event.preventDefault();
-    setServerError("")
+    setServerError("");
 
     const newErrors = { nameError: "", emailError: "", passwordError: "" };
 
@@ -48,14 +48,14 @@ export default function Signup() {
     }
 
     try {
-    setIsLoading(true); // show loading state
+      setIsLoading(true); // show loading state
 
       setError(newErrors);
       if (Object.values(newErrors).some(Boolean)) return;
 
       await createAccount(name, email, password);
       clearForm();
-      navigate("/login")
+      navigate("/login");
     } catch (err) {
       if (err instanceof TypeError) {
         setServerError("Unable to connect. Please try again later.");
@@ -127,6 +127,10 @@ export default function Signup() {
           {isLoading ? "Signup..." : "Signup"}
         </button>
       </form>
+
+      <p className="auth-link">
+        Already have an account? <Link to="/login">Log in</Link>
+      </p>
     </div>
   );
 }

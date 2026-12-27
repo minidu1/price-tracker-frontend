@@ -289,7 +289,7 @@ h3 {
 .form button {
   width: 100%;
   margin-top: 0.75rem;
-  
+
 }
 
 
@@ -497,6 +497,23 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+.auth-link {
+  margin: 1.25rem 0 0;
+  text-align: center;
+  color: var(--text-soft);
+  font-size: 0.95rem;
+}
+
+.auth-link a {
+  color: #7fd8ff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.auth-link a:hover {
+  text-decoration: underline;
 }
 
 @media (max-width: 700px) {
